@@ -46,9 +46,10 @@
   <div><label for="fahrenheitValue">Resultado en °F</label><input class="assistant-input" id="fahrenheitValue" readonly placeholder="Se calcula automáticamente"></div>
  </div><p class="assistant-note">Conversión: 1 PSI = 6.89476 kPa. Temperatura: °F = (°C × 9/5) + 32.</p></div>
 </section>
-<div class="sectionhead" id="catalogo"><h2>Códigos y fallas de ejemplo</h2><span id="count">12 fichas iniciales</span></div>
+<div class="sectionhead" id="catalogo"><h2>Códigos y fallas de ejemplo</h2><span id="count">Fichas disponibles</span></div>
 <section class="cards" id="codeCards"></section>
 <div class="notice"><strong>Importante:</strong> un código OBD2 señala un circuito o condición detectada; no confirma por sí solo qué pieza está dañada. Verifica el año, motor y procedimiento de diagnóstico antes de comprar repuestos o realizar reparaciones.</div>
+<div class="notice"><strong>Seguridad:</strong> si el Check Engine parpadea, el motor se sobrecalienta, hay pérdida de presión de aceite, humo abundante o una fuga de combustible, detén el vehículo en un lugar seguro y no continúes conduciendo. Estas fichas son orientación general; confirma la aplicación exacta con el manual correspondiente al año, motor y mercado.</div>
 </main>
 
 <section class="assistant" id="historial">
@@ -66,6 +67,10 @@
    <button type="submit" style="margin-top:10px">Guardar registro</button>
   </form>
   <div id="repairList" class="results" style="margin-top:16px" aria-live="polite"></div>
+  <div class="backup-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+   <button type="button" id="exportRepairs">Descargar copia de mi historial</button>
+   <button type="button" id="clearRepairs" style="background:#8b2933">Borrar todo el historial</button>
+  </div>
   <p class="assistant-note">Los registros se guardan únicamente en el almacenamiento local de este navegador. Si borras los datos del navegador o cambias de dispositivo, podrías perderlos. No es una copia de seguridad.</p>
  </div>
 </section>
@@ -82,7 +87,7 @@
  </div>
 </section>
 
-<footer><div class="wrap"><strong>Honda Civic – Fallas y Soluciones</strong><br>Proyecto informativo independiente y gratuito. No está afiliado ni representa oficialmente a Honda. Los datos técnicos se irán ampliando y verificando por año y motorización.</div></footer>
+<footer><div class="wrap"><strong>Honda Civic – Fallas y Soluciones</strong><br>Proyecto informativo independiente y gratuito · Versión 5. No está afiliado ni representa oficialmente a Honda. Los datos técnicos se irán ampliando y verificando por año y motorización.</div></footer>
 <script>
 const data=[
 {code:'P0172',title:'Sistema demasiado rico (Banco 1)',cat:'motor',years:['2006-2011','2012-2015','2016-2021','2022-2026'],engines:['1.5T','2.0','1.8','2.0T','1.6'],symptoms:'Consumo elevado, olor a gasolina, ralentí irregular o luz Check Engine.',causes:['Presión de combustible fuera de especificación.','Inyector con fuga o que no cierra correctamente.','Sensor MAF/MAP o lectura de temperatura incorrecta, según versión.','Válvula de purga EVAP con fuga o problema de control.'],tests:['Leer datos congelados (freeze frame) y fuel trims STFT/LTFT.','Comparar lecturas de sensores con motor frío y caliente.','Comprobar presión de combustible y estanqueidad de inyectores según el manual del motor.'],fix:'La reparación depende de la prueba que confirme la causa. No cambies sensores o inyectores únicamente por el código.',warning:'Los componentes y valores de prueba cambian según año y motor.'},
@@ -99,10 +104,10 @@ const data=[
 {code:'P0507',title:'Régimen de ralentí más alto de lo esperado',cat:'motor',years:['2006-2011','2012-2015','2016-2021','2022-2026'],engines:['1.5T','2.0','1.8','2.0T','1.6'],symptoms:'Ralentí elevado o que tarda en bajar, a veces con oscilaciones.',causes:['Entrada de aire no medida o fuga de vacío.','Cuerpo de aceleración sucio o adaptación fuera de rango.','Válvula de purga EVAP con paso no deseado.','Problema de PCV o mangueras.'],tests:['Revisar rpm solicitadas y reales con escáner.','Inspeccionar mangueras, PCV y admisión.','Realizar prueba de humo si está disponible.','Seguir procedimiento de limpieza y aprendizaje específico si procede.'],fix:'Eliminar fugas y corregir la causa. No ajustar tornillos de tope ni desconectar batería como solución universal.',warning:'El control de ralentí cambia entre acelerador por cable y electrónico.'},
 {code:'P0135',title:'Falla del circuito del calentador del sensor de oxígeno (Banco 1, Sensor 1)',cat:'electrico',years:['2006-2011','2012-2015','2016-2021','2022-2026'],engines:['1.5T','2.0','1.8','2.0T','1.6'],symptoms:'Check Engine y posible demora en alcanzar el control de mezcla en frío.',causes:['Fusible o alimentación del calentador defectuosa.','Cableado o conector dañado por calor.','Masa/control del calentador interrumpido.','Calentador interno del sensor averiado.'],tests:['Confirmar la posición del sensor delantero en la aplicación.','Inspeccionar arnés y conector.','Verificar alimentación y control según diagrama.','Medir resistencia del calentador desconectado y comparar con especificación.'],fix:'Reparar alimentación o cableado si están defectuosos; cambiar sensor solo si se confirma falla interna.',warning:'No usar valores de resistencia de otro año o motor.'}];
 const $=id=>document.getElementById(id);const cards=$('codeCards');
-function matches(item,q){const hay=[item.code,item.title,item.symptoms,item.cat].join(' ').toLowerCase();return !q||hay.includes(q.toLowerCase())}
+function matches(item,q){const hay=[item.code,item.title,item.symptoms,item.cat,...item.causes,...item.tests,item.fix,item.warning].join(' ').toLowerCase();return !q||hay.includes(q.toLowerCase())}
 function selected(item){const y=$('year').value,e=$('engine').value,c=$('category').value;return (y==='all'||item.years.includes(y))&&(e==='all'||item.engines.includes(e))&&(c==='all'||item.cat===c)}
 function card(item){return `<button class="card" data-code="${item.code}"><span class="tag">${item.code}</span><strong>${item.title}</strong><p>${item.symptoms}</p></button>`}
-function render(){const list=data.filter(x=>selected(x));cards.innerHTML=list.map(card).join('')||'<div class="empty">No hay fichas para esos filtros todavía.</div>'; $('count').textContent=`${list.length} fichas disponibles`;cards.querySelectorAll('[data-code]').forEach(b=>b.addEventListener('click',()=>show(data.find(x=>x.code===b.dataset.code))))}
+function render(){const list=data.filter((x,i,a)=>a.findIndex(y=>y.code===x.code)===i).filter(x=>selected(x));cards.innerHTML=list.map(card).join('')||'<div class="empty">No hay fichas para esos filtros todavía.</div>'; $('count').textContent=`${list.length} fichas disponibles`;cards.querySelectorAll('[data-code]').forEach(b=>b.addEventListener('click',()=>show(data.find(x=>x.code===b.dataset.code))))}
 function show(item){$('searchResults').classList.remove('hidden');$('searchResults').innerHTML=`<article class="result"><div class="code">${item.code}</div><h3>${item.title}</h3><p>${item.symptoms}</p><h4>Posibles causas</h4><ul>${item.causes.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Pruebas recomendadas</h4><ul>${item.tests.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Enfoque de solución</h4><p>${item.fix}</p><div class="notice">${item.warning}</div></article>`;$('searchResults').scrollIntoView({behavior:'smooth',block:'start'})}
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=$('searchInput').value.trim();const found=data.filter(x=>matches(x,q)&&selected(x));$('searchResults').classList.remove('hidden');$('searchResults').innerHTML=found.length?found.map(x=>`<div class="result"><div class="code">${x.code}</div><h3>${x.title}</h3><p>${x.symptoms}</p><button type="button" data-open="${x.code}">Ver diagnóstico</button></div>`).join(''):'<div class="empty">No encontramos coincidencias en esta versión inicial. Prueba con un código como P0172, P0234, P0420 o P0301.</div>';$('searchResults').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>show(data.find(x=>x.code===b.dataset.open))))});
 
@@ -125,6 +130,17 @@ const repairStoreKey='hcfs_repair_records_v1';
 function loadRepairs(){try{return JSON.parse(localStorage.getItem(repairStoreKey)||'[]')}catch(_){return []}}
 function saveRepairs(items){try{localStorage.setItem(repairStoreKey,JSON.stringify(items));return true}catch(_){return false}}
 function renderRepairs(){const host=$('repairList');const items=loadRepairs();if(!items.length){host.innerHTML='<div class="empty">Todavía no hay reparaciones guardadas en este navegador.</div>';return;}host.innerHTML=items.map((r,i)=>`<article class="result"><strong>Honda Civic ${escapeHtml(r.year)} · ${escapeHtml(r.engine||'Motor no indicado')}</strong><p>${escapeHtml(r.date)} · ${r.mileage?escapeHtml(r.mileage)+' km · ':''}${r.code?escapeHtml(r.code):'Sin código OBD2'}</p><p>${escapeHtml(r.note)}</p><button type="button" class="delete-repair" data-index="${i}" style="background:#8b2933">Eliminar</button></article>`).join('');host.querySelectorAll('.delete-repair').forEach(b=>b.addEventListener('click',()=>{const all=loadRepairs();all.splice(Number(b.dataset.index),1);saveRepairs(all);renderRepairs()}));}
+
+$('exportRepairs').addEventListener('click',()=>{
+ const items=loadRepairs();
+ if(!items.length){alert('No hay registros para respaldar todavía.');return;}
+ const blob=new Blob([JSON.stringify({app:'Honda Civic – Fallas y Soluciones',version:1,exportedAt:new Date().toISOString(),repairs:items},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mi-historial-honda-civic.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+$('clearRepairs').addEventListener('click',()=>{
+ if(!loadRepairs().length){alert('El historial ya está vacío.');return;}
+ if(confirm('¿Seguro que deseas borrar todos los registros guardados en este navegador? Esta acción no se puede deshacer.')){saveRepairs([]);renderRepairs();}
+});
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('repairForm').addEventListener('submit',e=>{e.preventDefault();const items=loadRepairs();items.unshift({year:$('repairYear').value,engine:$('repairEngine').value.trim(),mileage:$('repairMileage').value,code:$('repairCode').value.trim().toUpperCase(),note:$('repairNote').value.trim(),date:new Date().toLocaleDateString('es-DO')});if(!saveRepairs(items)){alert('No se pudo guardar. Revisa el espacio disponible o la configuración del navegador.');return;}e.target.reset();renderRepairs();});
 document.querySelectorAll('.gen-filter').forEach(b=>b.addEventListener('click',()=>{$('year').value=b.dataset.gen;render();$('catalogo').scrollIntoView({behavior:'smooth'});}));
